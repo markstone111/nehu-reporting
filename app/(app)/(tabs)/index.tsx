@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, RefreshControl, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
@@ -66,51 +66,51 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* Top User Greeting Header */}
-        <View style={styles.header}>
-          <View style={styles.headerTextContainer}>
-            <View style={styles.roleBadgeRow}>
-              <Text style={styles.universitySubtext}>NORTH-EASTERN HILL UNIVERSITY</Text>
-              <Badge label={displayRole} variant="primary" size="sm" style={styles.roleBadge} />
+        {/* Hero Welcome & Live Metrics Card */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroAccentCircle} />
+          <View style={styles.heroTopRow}>
+            <View style={styles.headerTextContainer}>
+              <View style={styles.roleBadgeRow}>
+                <Text style={styles.universitySubtext} numberOfLines={1}>
+                  KASUNWAI • NEHU SHILLONG
+                </Text>
+                <View style={styles.heroRolePill}>
+                  <Text style={styles.heroRoleText}>{displayRole}</Text>
+                </View>
+              </View>
+              <Text style={styles.welcomeGreeting} numberOfLines={1}>
+                Hello, {displayName}
+              </Text>
             </View>
-            <Text style={styles.welcomeGreeting}>Hello, {displayName}</Text>
+
+            <Pressable
+              onPress={() => router.push('/profile')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+            >
+              <Avatar name={displayName} imageUrl={user?.avatarUrl} size="md" />
+            </Pressable>
           </View>
 
-          <Pressable
-            onPress={() => router.push('/profile')}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Open profile"
-          >
-            <Avatar name={displayName} imageUrl={user?.avatarUrl} size="md" />
-          </Pressable>
-        </View>
-
-        {/* Metrics Overview Strip */}
-        <View style={styles.metricsRow}>
-          <Card variant="elevated" padding="sm" style={styles.metricCard}>
-            <View style={styles.metricIconCircle}>
-              <Ionicons name="folder-open-outline" size={18} color={COLORS.primary} />
+          {/* Embedded Translucent Metrics Bar */}
+          <View style={styles.metricsStrip}>
+            <View style={styles.metricCell}>
+              <Text style={styles.metricNumber}>{totalCount}</Text>
+              <Text style={styles.metricLabel}>Total Filed</Text>
             </View>
-            <Text style={styles.metricNumber}>{totalCount}</Text>
-            <Text style={styles.metricLabel}>Total Filed</Text>
-          </Card>
-
-          <Card variant="elevated" padding="sm" style={styles.metricCard}>
-            <View style={[styles.metricIconCircle, { backgroundColor: COLORS.warningLight }]}>
-              <Ionicons name="time-outline" size={18} color={COLORS.warning} />
+            <View style={styles.metricDivider} />
+            <View style={styles.metricCell}>
+              <Text style={styles.metricNumber}>{inProgressCount}</Text>
+              <Text style={styles.metricLabel}>Active</Text>
             </View>
-            <Text style={styles.metricNumber}>{inProgressCount}</Text>
-            <Text style={styles.metricLabel}>In Progress</Text>
-          </Card>
-
-          <Card variant="elevated" padding="sm" style={styles.metricCard}>
-            <View style={[styles.metricIconCircle, { backgroundColor: COLORS.successLight }]}>
-              <Ionicons name="checkmark-circle-outline" size={18} color={COLORS.success} />
+            <View style={styles.metricDivider} />
+            <View style={styles.metricCell}>
+              <Text style={styles.metricNumber}>{resolvedCount}</Text>
+              <Text style={styles.metricLabel}>Resolved</Text>
             </View>
-            <Text style={styles.metricNumber}>{resolvedCount}</Text>
-            <Text style={styles.metricLabel}>Resolved</Text>
-          </Card>
+          </View>
         </View>
 
         {/* Quick Report Action Cards */}
@@ -126,14 +126,16 @@ export default function HomeScreen() {
             onPress={() => router.push('/(app)/report/form')}
             style={styles.actionCard}
           >
-            <View style={[styles.actionIconBadge, { backgroundColor: COLORS.primarySubtle }]}>
-              <Ionicons name="document-text" size={22} color={COLORS.primary} />
+            <View>
+              <View style={[styles.actionIconBadge, { backgroundColor: COLORS.primarySubtle }]}>
+                <Ionicons name="document-text" size={22} color={COLORS.primary} />
+              </View>
+              <Text style={styles.actionCardTitle}>Standard Form</Text>
+              <Text style={styles.actionCardDesc}>
+                Structured grievance with campus category & location
+              </Text>
             </View>
-            <Text style={styles.actionCardTitle}>Standard Form</Text>
-            <Text style={styles.actionCardDesc}>
-              Structured grievance with campus category & location
-            </Text>
-            <View style={styles.actionCardFooter}>
+            <View style={[styles.actionCardFooter, styles.actionFooterPrimary]}>
               <Text style={styles.actionCardLink}>Open Form</Text>
               <Ionicons name="arrow-forward" size={14} color={COLORS.primary} />
             </View>
@@ -146,17 +148,19 @@ export default function HomeScreen() {
             onPress={() => router.push('/(app)/report/chatbot')}
             style={[styles.actionCard, styles.actionCardAI]}
           >
-            <View style={styles.aiBadgeRow}>
-              <View style={[styles.actionIconBadge, { backgroundColor: COLORS.accentLight }]}>
-                <Ionicons name="chatbubbles" size={22} color={COLORS.accent} />
+            <View>
+              <View style={styles.aiBadgeRow}>
+                <View style={[styles.actionIconBadge, styles.aiIconBadge, { backgroundColor: COLORS.accentLight }]}>
+                  <Ionicons name="chatbubbles" size={22} color={COLORS.accent} />
+                </View>
+                <Badge label="AI" variant="secondary" size="sm" />
               </View>
-              <Badge label="AI Powered" variant="secondary" size="sm" />
+              <Text style={styles.actionCardTitle}>Chat with AI</Text>
+              <Text style={styles.actionCardDesc}>
+                Natural language drafting & smart categorization
+              </Text>
             </View>
-            <Text style={styles.actionCardTitle}>Chat with AI</Text>
-            <Text style={styles.actionCardDesc}>
-              Natural language grievance drafting & auto-tagging
-            </Text>
-            <View style={styles.actionCardFooter}>
+            <View style={[styles.actionCardFooter, styles.actionFooterAI]}>
               <Text style={[styles.actionCardLink, { color: '#B45309' }]}>Start Chat</Text>
               <Ionicons name="arrow-forward" size={14} color="#B45309" />
             </View>
@@ -189,30 +193,16 @@ export default function HomeScreen() {
           />
         )}
 
-        {/* Anti-Ragging & Emergency Helpline Card */}
-        <Card variant="outlined" padding="md" style={styles.emergencyCard}>
-          <View style={styles.emergencyHeaderRow}>
-            <View style={styles.emergencyIconCircle}>
-              <Ionicons name="warning-outline" size={20} color={COLORS.error} />
-            </View>
-            <View style={styles.emergencyTextContainer}>
-              <Text style={styles.emergencyTitle}>NEHU Anti-Ragging & Safety Cell</Text>
-              <Text style={styles.emergencySubtitle}>
-                Zero tolerance for harassment or ragging on campus.
-              </Text>
-            </View>
+        {/* Compact Anti-Ragging & Emergency Helpline Strip */}
+        <View style={styles.emergencyStrip}>
+          <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.error} />
+          <View style={styles.emergencyTextContainer}>
+            <Text style={styles.emergencyTitle}>Anti-Ragging & Safety Cell</Text>
+            <Text style={styles.emergencySubtitle}>
+              Helpline 1800-180-5522 • proctor@nehu.ac.in
+            </Text>
           </View>
-          <View style={styles.helplineList}>
-            <View style={styles.helplineItem}>
-              <Ionicons name="call-outline" size={14} color={COLORS.gray600} />
-              <Text style={styles.helplineText}>National Anti-Ragging Helpline: 1800-180-5522</Text>
-            </View>
-            <View style={styles.helplineItem}>
-              <Ionicons name="mail-outline" size={14} color={COLORS.gray600} />
-              <Text style={styles.helplineText}>Proctor Office: proctor@nehu.ac.in</Text>
-            </View>
-          </View>
-        </Card>
+        </View>
       </ScrollView>
     </ScreenWrapper>
   );
@@ -221,14 +211,36 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: SPACING.base,
-    paddingTop: SPACING.base,
+    paddingTop: SPACING.md,
     paddingBottom: SPACING.xxxl,
   },
-  header: {
+  heroCard: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.base,
+    marginBottom: SPACING.xl,
+    overflow: 'hidden',
+    position: 'relative',
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  heroAccentCircle: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  heroTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: SPACING.lg,
+    marginBottom: SPACING.base,
   },
   headerTextContainer: {
     flex: 1,
@@ -237,53 +249,58 @@ const styles = StyleSheet.create({
   roleBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: SPACING.xxs,
+    gap: SPACING.xs,
+    marginBottom: 4,
   },
   universitySubtext: {
+    flexShrink: 1,
     fontFamily: TYPOGRAPHY.fontFamily.bold,
     fontSize: 10,
     letterSpacing: TYPOGRAPHY.letterSpacing.caps,
-    color: COLORS.primary,
-    marginRight: SPACING.xs,
+    color: 'rgba(255, 255, 255, 0.8)',
   },
-  roleBadge: {
-    paddingVertical: 1,
-    paddingHorizontal: SPACING.xs,
+  heroRolePill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    paddingHorizontal: SPACING.xs + 2,
+    paddingVertical: 2,
+    borderRadius: RADIUS.full,
+  },
+  heroRoleText: {
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
+    fontSize: 10,
+    color: COLORS.white,
   },
   welcomeGreeting: {
     fontFamily: TYPOGRAPHY.fontFamily.bold,
     fontSize: TYPOGRAPHY.fontSize.xl,
-    color: COLORS.gray900,
+    color: COLORS.white,
   },
-  metricsRow: {
+  metricsStrip: {
     flexDirection: 'row',
-    gap: SPACING.sm,
-    marginBottom: SPACING.xl,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderRadius: RADIUS.lg,
+    paddingVertical: SPACING.sm + 2,
   },
-  metricCard: {
+  metricCell: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: SPACING.md,
   },
-  metricIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.primarySubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.xs,
+  metricDivider: {
+    width: 1,
+    height: 26,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
   },
   metricNumber: {
     fontFamily: TYPOGRAPHY.fontFamily.bold,
     fontSize: TYPOGRAPHY.fontSize.lg,
-    color: COLORS.gray900,
+    color: COLORS.white,
   },
   metricLabel: {
     fontFamily: TYPOGRAPHY.fontFamily.medium,
     fontSize: 11,
-    color: COLORS.gray500,
-    marginTop: 2,
+    color: 'rgba(255, 255, 255, 0.82)',
+    marginTop: 1,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -308,6 +325,7 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
+    justifyContent: 'space-between',
     backgroundColor: COLORS.white,
   },
   actionCardAI: {
@@ -318,6 +336,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: SPACING.sm,
+  },
+  aiIconBadge: {
+    marginBottom: 0,
   },
   actionIconBadge: {
     width: 40,
@@ -339,64 +360,50 @@ const styles = StyleSheet.create({
     color: COLORS.gray500,
     lineHeight: TYPOGRAPHY.fontSize.xs * 1.4,
     marginBottom: SPACING.md,
-    minHeight: 34,
   },
   actionCardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.xxs,
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    paddingHorizontal: SPACING.sm + 2,
+    borderRadius: RADIUS.full,
+  },
+  actionFooterPrimary: {
+    backgroundColor: COLORS.primarySubtle,
+  },
+  actionFooterAI: {
+    backgroundColor: COLORS.accentLight,
   },
   actionCardLink: {
     fontFamily: TYPOGRAPHY.fontFamily.semiBold,
     fontSize: TYPOGRAPHY.fontSize.xs,
     color: COLORS.primary,
   },
-  emergencyCard: {
-    backgroundColor: '#FFF7ED',
-    borderColor: '#FED7AA',
-    marginTop: SPACING.base,
-  },
-  emergencyHeaderRow: {
+  emergencyStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: SPACING.sm,
-  },
-  emergencyIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.errorLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: SPACING.sm,
+    gap: SPACING.sm,
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1,
+    borderColor: '#FED7AA',
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    marginTop: SPACING.base,
   },
   emergencyTextContainer: {
     flex: 1,
   },
   emergencyTitle: {
     fontFamily: TYPOGRAPHY.fontFamily.bold,
-    fontSize: TYPOGRAPHY.fontSize.sm,
+    fontSize: TYPOGRAPHY.fontSize.xs + 1,
     color: COLORS.gray900,
   },
   emergencySubtitle: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: TYPOGRAPHY.fontSize.xs,
-    color: COLORS.gray600,
-  },
-  helplineList: {
-    paddingTop: SPACING.xs,
-    borderTopWidth: 1,
-    borderTopColor: '#FED7AA',
-    gap: SPACING.xs,
-  },
-  helplineItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  helplineText: {
-    fontFamily: TYPOGRAPHY.fontFamily.medium,
     fontSize: 11,
-    color: COLORS.gray700,
-    marginLeft: SPACING.xs,
+    color: COLORS.gray600,
+    marginTop: 1,
   },
 });

@@ -6,7 +6,7 @@
  */
 
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { TimelineStep } from '@/components/issue/TimelineStep';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 import type { TimelineEvent, IssueStatus } from '@/types/api.types';

@@ -20,11 +20,10 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  ActivityIndicator,
   Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
@@ -35,8 +34,6 @@ import { CategoryPicker } from '@/components/issue';
 import { useAuthStore } from '@/store/auth.store';
 import { useSubmitIssue } from '@/hooks/useIssues';
 import {
-  getCurrentCampusLocation,
-  getLocationsForCategory,
   searchMatchingLocations,
   findCanonicalLocation,
 } from '@/services/location.service';
@@ -50,7 +47,7 @@ import { countWords, capitalize } from '@/utils/text.utils';
 import { getErrorMessage } from '@/utils/error.utils';
 import { LIMITS } from '@/constants/limits';
 import type { CategoryId } from '@/constants/categories';
-import type { IssueLocation, SubmitIssueRequest } from '@/types/api.types';
+import type { SubmitIssueRequest } from '@/types/api.types';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 
 export default function ReportFormScreen() {
@@ -64,9 +61,6 @@ export default function ReportFormScreen() {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
   const [locationLabel, setLocationLabel] = useState('');
   const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
-  const [gpsLocation, setGpsLocation] = useState<IssueLocation | null>(null);
-  const [isFetchingGps, setIsFetchingGps] = useState(false);
-  const [gpsError, setGpsError] = useState<string | null>(null);
   const [description, setDescription] = useState('');
 
   // Field validation error states
@@ -83,13 +77,8 @@ export default function ReportFormScreen() {
   const isWordCountTooShort = wordCount > 0 && wordCount < LIMITS.ISSUE_DESCRIPTION_MIN_WORDS;
   const isWordCountTooLong = wordCount > LIMITS.ISSUE_DESCRIPTION_MAX_WORDS;
 
-  const categoryLocations = useMemo(
-    () => getLocationsForCategory(selectedCategoryId),
-    [selectedCategoryId],
-  );
-
   const locationSuggestions = useMemo(
-    () => searchMatchingLocations(locationLabel, selectedCategoryId, 8),
+    () => searchMatchingLocations(locationLabel, selectedCategoryId, 12),
     [locationLabel, selectedCategoryId],
   );
 
@@ -98,22 +87,6 @@ export default function ReportFormScreen() {
     [locationLabel, selectedCategoryId],
   );
 
-  // Handle GPS Auto-Detection (captures coordinates while keeping official NEHU location selection)
-  const handleAutoDetectLocation = async () => {
-    setIsFetchingGps(true);
-    setGpsError(null);
-
-    const result = await getCurrentCampusLocation();
-    setIsFetchingGps(false);
-
-    if (result.error) {
-      setGpsError(result.error);
-    }
-
-    setGpsLocation(result.location);
-    if (locationError) setLocationError(null);
-  };
-
   // Reset all form inputs to blank defaults
   const resetForm = useCallback(() => {
     setTitle('');
@@ -121,9 +94,6 @@ export default function ReportFormScreen() {
     setSelectedSubcategoryId(null);
     setLocationLabel('');
     setShowLocationSuggestions(false);
-    setGpsLocation(null);
-    setIsFetchingGps(false);
-    setGpsError(null);
     setDescription('');
     setTitleError(null);
     setCategoryError(null);
@@ -135,12 +105,6 @@ export default function ReportFormScreen() {
   const handleSelectLandmark = (landmark: string) => {
     setLocationLabel(landmark);
     setShowLocationSuggestions(false);
-    setGpsLocation((prev) => ({
-      label: landmark,
-      latitude: prev?.latitude ?? 25.6054,
-      longitude: prev?.longitude ?? 91.8988,
-      autoFetched: prev?.autoFetched ?? false,
-    }));
     if (locationError) setLocationError(null);
   };
 
@@ -179,9 +143,9 @@ export default function ReportFormScreen() {
       description: description.trim(),
       location: {
         label: canonicalLoc!,
-        latitude: gpsLocation?.latitude ?? null,
-        longitude: gpsLocation?.longitude ?? null,
-        autoFetched: gpsLocation?.autoFetched ?? false,
+        latitude: null,
+        longitude: null,
+        autoFetched: false,
       },
       attachments: [],
       source: 'FORM',
@@ -291,7 +255,7 @@ export default function ReportFormScreen() {
         <Card variant="elevated" padding="md" style={styles.sectionCard}>
           <Input
             label="Issue Title"
-            placeholder="e.g. Water geyser malfunctioning in Boys Hostel 3"
+            placeholder="e.g. Hot water geyser not working in Kyllang Hostel"
             value={title}
             onChangeText={(text) => {
               setTitle(text);
@@ -326,159 +290,97 @@ export default function ReportFormScreen() {
 
         {/* 3. Campus Location */}
         <Card variant="elevated" padding="md" style={styles.sectionCard}>
-          <View style={styles.locationHeaderRow}>
-            <View>
-              <Text style={styles.fieldSectionTitle}>Campus Location</Text>
-              <Text style={styles.fieldSectionSubtitle}>
-                Specify where the issue is occurring on campus.
-              </Text>
+          <Text style={styles.fieldSectionTitle}>
+            Campus Location <Text style={styles.requiredAsterisk}>*</Text>
+          </Text>
+          <Text style={styles.fieldSectionSubtitle}>
+            {selectedCategoryId
+              ? 'Choose a verified NEHU Shillong location for this category.'
+              : 'Search and pick an official NEHU Shillong campus location.'}
+          </Text>
+
+          {isLocationAccepted ? (
+            <View style={styles.selectedLocationPill}>
+              <Ionicons name="checkmark-circle" size={18} color={COLORS.success} />
+              <Text style={styles.selectedLocationText}>{locationLabel}</Text>
+              <Pressable
+                onPress={() => {
+                  setLocationLabel('');
+                  setShowLocationSuggestions(true);
+                }}
+                hitSlop={8}
+                style={styles.changeLocationBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Change campus location"
+              >
+                <Text style={styles.changeLocationText}>Change</Text>
+              </Pressable>
             </View>
-
-            <Pressable
-              onPress={handleAutoDetectLocation}
-              disabled={isFetchingGps}
-              style={({ pressed }) => [
-                styles.gpsButton,
-                isFetchingGps && styles.gpsButtonDisabled,
-                pressed && { opacity: 0.8 },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Detect location with GPS"
-            >
-              {isFetchingGps ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
-              ) : (
-                <Ionicons name="navigate" size={14} color={COLORS.primary} />
-              )}
-              <Text style={styles.gpsButtonText}>{isFetchingGps ? 'Locating...' : 'Auto GPS'}</Text>
-            </Pressable>
-          </View>
-
-          {/* Location input text with live NEHU autocomplete */}
-          <Input
-            placeholder="Start typing hostel, department, library, or facility..."
-            value={locationLabel}
-            onChangeText={(text) => {
-              setLocationLabel(text);
-              setShowLocationSuggestions(true);
-              if (locationError) setLocationError(null);
-            }}
-            onFocus={() => setShowLocationSuggestions(true)}
-            error={locationError}
-            maxLength={LIMITS.ISSUE_LOCATION_LABEL_MAX_CHARS}
-            leftIcon={<Ionicons name="location-outline" size={18} color={COLORS.primary} />}
-            rightIcon={
-              locationLabel.length > 0 ? (
-                <Pressable
-                  onPress={() => {
-                    setLocationLabel('');
-                    setShowLocationSuggestions(true);
-                  }}
-                  hitSlop={8}
-                >
-                  <Ionicons name="close-circle" size={18} color={COLORS.gray400} />
-                </Pressable>
-              ) : null
-            }
-          />
-
-          {/* Matching NEHU Campus Location Suggestions */}
-          {showLocationSuggestions && !isLocationAccepted && (
-            <View style={styles.suggestionsBox}>
-              {locationSuggestions.length > 0 ? (
-                locationSuggestions.map((item) => (
-                  <Pressable
-                    key={item}
-                    onPress={() => handleSelectLandmark(item)}
-                    style={({ pressed }) => [
-                      styles.suggestionRow,
-                      pressed && { backgroundColor: COLORS.primarySubtle },
-                    ]}
-                  >
-                    <Ionicons name="location" size={14} color={COLORS.primary} />
-                    <Text style={styles.suggestionText}>{item}</Text>
-                  </Pressable>
-                ))
-              ) : (
-                <View style={styles.noMatchRow}>
-                  <Ionicons name="alert-circle-outline" size={14} color={COLORS.error} />
-                  <Text style={styles.noMatchText}>
-                    No matching NEHU Shillong location found. Only official campus locations are accepted.
-                  </Text>
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* Verified Location Confirmation Badge */}
-          {isLocationAccepted && (
-            <View style={styles.gpsSuccessNotice}>
-              <Ionicons name="checkmark-circle" size={14} color={COLORS.success} />
-              <Text style={styles.gpsSuccessText}>Verified NEHU Campus Location</Text>
-            </View>
-          )}
-
-          {/* GPS feedback status */}
-          {gpsLocation?.autoFetched && (
-            <View style={styles.gpsSuccessNotice}>
-              <Ionicons name="checkmark-circle" size={14} color={COLORS.success} />
-              <Text style={styles.gpsSuccessText}>
-                GPS coordinates captured ({gpsLocation.latitude?.toFixed(4)},{' '}
-                {gpsLocation.longitude?.toFixed(4)})
-              </Text>
-            </View>
-          )}
-
-          {gpsError && (
-            <View style={styles.gpsWarningNotice}>
-              <Ionicons name="alert-circle-outline" size={14} color={COLORS.warning} />
-              <Text style={styles.gpsWarningText}>{gpsError}</Text>
-            </View>
-          )}
-
-          {/* Quick NEHU Landmark selection (scoped to selected category) */}
-          <View style={styles.landmarksSection}>
-            <Text style={styles.landmarksHeading}>
-              {selectedCategoryId ? 'Locations for Selected Category:' : 'Official NEHU Locations:'}
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.landmarksScroll}
-            >
-              {categoryLocations.map((landmark) => {
-                const isActive = locationLabel === landmark;
-                return (
-                  <Pressable
-                    key={landmark}
-                    onPress={() => handleSelectLandmark(landmark)}
-                    style={[
-                      styles.landmarkChip,
-                      isActive && {
-                        backgroundColor: COLORS.primarySubtle,
-                        borderColor: COLORS.primary,
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="business-outline"
-                      size={12}
-                      color={isActive ? COLORS.primary : COLORS.gray600}
-                    />
-                    <Text
-                      style={[
-                        styles.landmarkChipText,
-                        isActive && { color: COLORS.primary, fontFamily: TYPOGRAPHY.fontFamily.semiBold },
-                      ]}
+          ) : (
+            <>
+              <Input
+                placeholder="Type hostel, department, library, or facility..."
+                value={locationLabel}
+                onChangeText={(text) => {
+                  setLocationLabel(text);
+                  setShowLocationSuggestions(true);
+                  if (locationError) setLocationError(null);
+                }}
+                onFocus={() => setShowLocationSuggestions(true)}
+                error={locationError}
+                maxLength={LIMITS.ISSUE_LOCATION_LABEL_MAX_CHARS}
+                leftIcon={<Ionicons name="location-outline" size={18} color={COLORS.primary} />}
+                rightIcon={
+                  locationLabel.length > 0 ? (
+                    <Pressable
+                      onPress={() => {
+                        setLocationLabel('');
+                        setShowLocationSuggestions(true);
+                      }}
+                      hitSlop={8}
                     >
-                      {landmark}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
+                      <Ionicons name="close-circle" size={18} color={COLORS.gray400} />
+                    </Pressable>
+                  ) : null
+                }
+                containerStyle={styles.locationSearchInput}
+              />
+
+              {(showLocationSuggestions || locationLabel.trim().length > 0) && (
+                <ScrollView
+                  style={styles.suggestionsBox}
+                  nestedScrollEnabled
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator
+                >
+                  {locationSuggestions.length > 0 ? (
+                    locationSuggestions.map((item, idx) => (
+                      <Pressable
+                        key={item}
+                        onPress={() => handleSelectLandmark(item)}
+                        style={({ pressed }) => [
+                          styles.suggestionRow,
+                          idx === locationSuggestions.length - 1 && styles.suggestionRowLast,
+                          pressed && { backgroundColor: COLORS.primarySubtle },
+                        ]}
+                      >
+                        <Ionicons name="location-outline" size={15} color={COLORS.primary} />
+                        <Text style={styles.suggestionText}>{item}</Text>
+                        <Ionicons name="chevron-forward" size={14} color={COLORS.gray400} />
+                      </Pressable>
+                    ))
+                  ) : (
+                    <View style={styles.noMatchRow}>
+                      <Ionicons name="alert-circle-outline" size={15} color={COLORS.error} />
+                      <Text style={styles.noMatchText}>
+                        No matching NEHU Shillong location found. Please choose from the official campus list.
+                      </Text>
+                    </View>
+                  )}
+                </ScrollView>
+              )}
+            </>
+          )}
         </Card>
 
         {/* 4. Issue Description & Word Counter */}
@@ -517,25 +419,6 @@ export default function ReportFormScreen() {
             maxLength={LIMITS.ISSUE_DESCRIPTION_MAX_CHARS}
             helperText="Minimum 5 words required for administrative verification."
           />
-        </Card>
-
-        {/* 5. Attachments / Evidence (Future Pipeline) */}
-        <Card variant="outlined" padding="md" style={styles.attachmentCard}>
-          <View style={styles.attachmentHeader}>
-            <View style={styles.attachmentIconBox}>
-              <Ionicons name="images-outline" size={20} color={COLORS.gray500} />
-            </View>
-            <View style={styles.attachmentTextWrapper}>
-              <View style={styles.attachmentTitleRow}>
-                <Text style={styles.attachmentTitle}>Photo / Evidence Attachments</Text>
-                <Badge label="Coming Soon" variant="neutral" size="sm" />
-              </View>
-              <Text style={styles.attachmentSubtitle}>
-                Camera & photo evidence pipeline is being integrated for the next update. All
-                reports are currently physically verified by estate maintenance.
-              </Text>
-            </View>
-          </View>
         </Card>
 
         {/* Submit Action */}
@@ -599,100 +482,60 @@ const styles = StyleSheet.create({
   },
   identityNote: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 10,
+    fontSize: 11,
     color: COLORS.gray500,
-    marginTop: 1,
+    marginTop: 2,
   },
   sectionCard: {
     marginBottom: SPACING.base,
   },
   fieldSectionTitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
-    fontSize: TYPOGRAPHY.fontSize.sm,
-    color: COLORS.gray800,
+    fontFamily: TYPOGRAPHY.fontFamily.bold,
+    fontSize: TYPOGRAPHY.fontSize.sm + 1,
+    color: COLORS.gray900,
+  },
+  requiredAsterisk: {
+    color: COLORS.error,
   },
   fieldSectionSubtitle: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.gray500,
-    marginTop: 1,
+    marginTop: 2,
     marginBottom: SPACING.sm,
   },
-  locationHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+  locationSearchInput: {
     marginBottom: SPACING.xs,
   },
-  gpsButton: {
+  selectedLocationPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: COLORS.primarySubtle,
+    gap: SPACING.sm,
+    backgroundColor: COLORS.successLight,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
-    borderRadius: RADIUS.full,
+    borderColor: '#BBF7D0',
+    borderRadius: RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+  },
+  selectedLocationText: {
+    flex: 1,
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
+    fontSize: TYPOGRAPHY.fontSize.xs + 1,
+    color: COLORS.gray900,
+  },
+  changeLocationBtn: {
+    backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.sm + 2,
-    paddingVertical: 5,
+    paddingVertical: 4,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: COLORS.gray200,
   },
-  gpsButtonDisabled: {
-    opacity: 0.6,
-  },
-  gpsButtonText: {
-    fontFamily: TYPOGRAPHY.fontFamily.medium,
+  changeLocationText: {
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
     fontSize: 11,
     color: COLORS.primary,
-  },
-  gpsSuccessNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: -SPACING.xs,
-    marginBottom: SPACING.sm,
-  },
-  gpsSuccessText: {
-    fontFamily: TYPOGRAPHY.fontFamily.medium,
-    fontSize: 10,
-    color: COLORS.success,
-  },
-  gpsWarningNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: -SPACING.xs,
-    marginBottom: SPACING.sm,
-  },
-  gpsWarningText: {
-    fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 10,
-    color: COLORS.warning,
-    flex: 1,
-  },
-  landmarksSection: {
-    marginTop: SPACING.xs,
-  },
-  landmarksHeading: {
-    fontFamily: TYPOGRAPHY.fontFamily.medium,
-    fontSize: 11,
-    color: COLORS.gray600,
-    marginBottom: SPACING.xs,
-  },
-  landmarksScroll: {
-    gap: SPACING.xs,
-  },
-  landmarkChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: COLORS.gray100,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 5,
-    borderRadius: RADIUS.full,
-  },
-  landmarkChipText: {
-    fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 11,
-    color: COLORS.gray700,
   },
   descriptionHeaderRow: {
     flexDirection: 'row',
@@ -714,7 +557,7 @@ const styles = StyleSheet.create({
   },
   wordCountText: {
     fontFamily: TYPOGRAPHY.fontFamily.medium,
-    fontSize: 10,
+    fontSize: 11,
     color: COLORS.gray500,
   },
   wordCountTextValid: {
@@ -723,56 +566,17 @@ const styles = StyleSheet.create({
   wordCountTextInvalid: {
     color: COLORS.warning,
   },
-  attachmentCard: {
-    marginBottom: SPACING.lg,
-    borderStyle: 'dashed',
-    borderColor: COLORS.gray300,
-    backgroundColor: '#F8FAFC',
-  },
-  attachmentHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  attachmentIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.gray200,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: SPACING.sm,
-  },
-  attachmentTextWrapper: {
-    flex: 1,
-  },
-  attachmentTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 2,
-  },
-  attachmentTitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
-    fontSize: TYPOGRAPHY.fontSize.xs + 1,
-    color: COLORS.gray700,
-  },
-  attachmentSubtitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 10,
-    color: COLORS.gray400,
-    lineHeight: 14,
-  },
   submitContainer: {
     marginTop: SPACING.xs,
     marginBottom: SPACING.lg,
   },
   disclaimerText: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 10,
-    color: COLORS.gray400,
+    fontSize: 11,
+    color: COLORS.gray500,
     textAlign: 'center',
     marginTop: SPACING.sm,
-    lineHeight: 14,
+    lineHeight: 16,
   },
   clearHeaderButtonText: {
     fontFamily: TYPOGRAPHY.fontFamily.semiBold,
@@ -781,22 +585,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.xs,
   },
   suggestionsBox: {
-    marginTop: -SPACING.xs,
-    marginBottom: SPACING.sm,
-    backgroundColor: COLORS.white,
+    maxHeight: 220,
+    marginTop: SPACING.xs,
+    backgroundColor: COLORS.gray50,
     borderWidth: 1,
     borderColor: COLORS.gray200,
     borderRadius: RADIUS.md,
-    overflow: 'hidden',
   },
   suggestionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.xs + 2,
+    gap: SPACING.sm,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm + 2,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.gray100,
+    borderBottomColor: COLORS.gray200,
+  },
+  suggestionRowLast: {
+    borderBottomWidth: 0,
   },
   suggestionText: {
     flex: 1,

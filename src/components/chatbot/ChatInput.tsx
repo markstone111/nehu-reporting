@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ScrollView, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LIMITS } from '@/constants/limits';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 
@@ -29,6 +29,7 @@ export function ChatInput({
   onSelectPrompt,
 }: ChatInputProps) {
   const [text, setText] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
 
   const canSend = text.trim().length > 0 && !isTyping && !disabled;
 
@@ -74,7 +75,7 @@ export function ChatInput({
       )}
 
       {/* Main Input Bar */}
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, isFocused && styles.inputContainerFocused]}>
         <TextInput
           style={styles.textInput}
           value={text}
@@ -84,6 +85,8 @@ export function ChatInput({
           multiline
           maxLength={LIMITS.CHATBOT_MESSAGE_MAX_CHARS}
           editable={!disabled && !isTyping}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           returnKeyType="default"
         />
 
@@ -149,14 +152,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     backgroundColor: COLORS.gray100,
-    borderRadius: RADIUS.full,
-    paddingLeft: SPACING.md,
-    paddingRight: SPACING.xs,
-    paddingVertical: Platform.OS === 'ios' ? 6 : 4,
+    borderRadius: 24,
+    paddingLeft: SPACING.base,
+    paddingRight: SPACING.xs + 2,
+    paddingVertical: Platform.OS === 'ios' ? 6 : 5,
     minHeight: 46,
     maxHeight: 120,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: COLORS.gray200,
+  },
+  inputContainerFocused: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.white,
   },
   textInput: {
     flex: 1,

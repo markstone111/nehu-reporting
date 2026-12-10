@@ -15,7 +15,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
@@ -24,7 +24,7 @@ import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { Timeline } from '@/components/issue';
 import { useIssueDetail } from '@/hooks/useIssues';
-import { getCategoryById } from '@/constants/categories';
+import { getCategoryById, getSubcategoryById } from '@/constants/categories';
 import { formatDateTime } from '@/utils/date.utils';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 
@@ -64,6 +64,12 @@ export default function IssueDetailScreen() {
   const safeCategory = issue.category || 'General';
   const category = getCategoryById(safeCategory);
   const categoryLabel = category ? category.label : safeCategory.replace(/_/g, ' ');
+  const subcategory = issue.subcategory ? getSubcategoryById(issue.subcategory) : undefined;
+  const subcategoryLabel = subcategory
+    ? subcategory.label
+    : issue.subcategory
+      ? issue.subcategory.replace(/_/g, ' ')
+      : null;
   const refCode = `#${(issue.id || 'UNKNOWN').slice(0, 8).toUpperCase()}`;
 
   return (
@@ -144,9 +150,9 @@ export default function IssueDetailScreen() {
         <Card variant="elevated" padding="md" style={styles.card}>
           <View style={styles.categoryRow}>
             <Badge label={categoryLabel} variant="primary" size="sm" />
-            {issue.subcategory && (
+            {subcategoryLabel && (
               <Badge
-                label={issue.subcategory.replace('_', ' ')}
+                label={subcategoryLabel}
                 variant="neutral"
                 size="sm"
                 style={styles.subcatBadge}
@@ -301,12 +307,12 @@ const styles = StyleSheet.create({
   },
   categoryRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    gap: SPACING.xs,
     marginBottom: SPACING.sm,
   },
-  subcatBadge: {
-    marginLeft: SPACING.xs,
-  },
+  subcatBadge: {},
   issueTitle: {
     fontFamily: TYPOGRAPHY.fontFamily.bold,
     fontSize: TYPOGRAPHY.fontSize.md,

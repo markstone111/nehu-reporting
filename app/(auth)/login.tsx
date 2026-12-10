@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
@@ -80,8 +80,8 @@ export default function LoginScreen() {
         <View style={styles.logoBadge}>
           <Ionicons name="school" size={28} color={COLORS.white} />
         </View>
-        <Text style={styles.universityName}>NORTH-EASTERN HILL UNIVERSITY</Text>
-        <Text style={styles.portalTitle}>Grievance Redressal & Feedback</Text>
+        <Text style={styles.portalTitle}>KaSunwai</Text>
+        <Text style={styles.universityName}>NEHU SHILLONG GRIEVANCE PORTAL</Text>
       </View>
 
       {/* Main Login Card */}
@@ -189,15 +189,15 @@ const styles = StyleSheet.create({
   },
   universityName: {
     fontFamily: TYPOGRAPHY.fontFamily.bold,
-    fontSize: TYPOGRAPHY.fontSize.xs,
+    fontSize: 11,
     letterSpacing: TYPOGRAPHY.letterSpacing.caps,
     color: COLORS.primary,
-    marginBottom: SPACING.xxs,
+    marginTop: 2,
     textAlign: 'center',
   },
   portalTitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
-    fontSize: TYPOGRAPHY.fontSize.lg,
+    fontFamily: TYPOGRAPHY.fontFamily.bold,
+    fontSize: TYPOGRAPHY.fontSize.xxl,
     color: COLORS.gray900,
     textAlign: 'center',
   },

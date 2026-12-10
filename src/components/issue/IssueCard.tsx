@@ -6,13 +6,13 @@
  */
 
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card } from '@/components/common/Card';
 import { StatusChip } from '@/components/common/StatusChip';
 import { Badge } from '@/components/common/Badge';
-import { getCategoryById } from '@/constants/categories';
+import { getCategoryById, getSubcategoryById } from '@/constants/categories';
 import { timeAgo } from '@/utils/date.utils';
-import { COLORS, TYPOGRAPHY, SPACING } from '@/constants/theme';
+import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 import type { IssueSummary } from '@/types/api.types';
 
 export interface IssueCardProps {
@@ -24,6 +24,9 @@ export interface IssueCardProps {
 export function IssueCard({ issue, onPress, style }: IssueCardProps) {
   const category = getCategoryById(issue.category);
   const categoryLabel = category ? category.label : issue.category.replace('_', ' ');
+  const categoryColor = category?.color ?? COLORS.primary;
+  const subcategory = issue.subcategory ? getSubcategoryById(issue.subcategory) : undefined;
+  const subcategoryLabel = subcategory?.label ?? null;
 
   const handlePress = () => {
     if (onPress) {
@@ -35,7 +38,12 @@ export function IssueCard({ issue, onPress, style }: IssueCardProps) {
     <Card variant="elevated" padding="md" onPress={handlePress} style={[styles.card, style]}>
       {/* Top Meta Row: Category & Status */}
       <View style={styles.topRow}>
-        <Badge label={categoryLabel} variant="primary" size="sm" style={styles.categoryBadge} />
+        <View style={[styles.categoryPill, { backgroundColor: `${categoryColor}15` }]}>
+          <View style={[styles.categoryDot, { backgroundColor: categoryColor }]} />
+          <Text style={[styles.categoryPillText, { color: categoryColor }]} numberOfLines={1}>
+            {categoryLabel}
+          </Text>
+        </View>
         <StatusChip status={issue.status} size="sm" />
       </View>
 
@@ -43,6 +51,12 @@ export function IssueCard({ issue, onPress, style }: IssueCardProps) {
       <Text style={styles.title} numberOfLines={2}>
         {issue.title}
       </Text>
+
+      {subcategoryLabel && (
+        <Text style={styles.subcategoryText} numberOfLines={1}>
+          {subcategoryLabel}
+        </Text>
+      )}
 
       {issue.description ? (
         <Text style={styles.description} numberOfLines={2}>
@@ -97,16 +111,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.xs,
     marginBottom: SPACING.sm,
   },
-  categoryBadge: {
-    maxWidth: '55%',
+  categoryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    maxWidth: '64%',
+    flexShrink: 1,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+    borderRadius: RADIUS.full,
+  },
+  categoryDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  categoryPillText: {
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
+    fontSize: TYPOGRAPHY.fontSize.xs,
+    flexShrink: 1,
   },
   title: {
     fontFamily: TYPOGRAPHY.fontFamily.bold,
     fontSize: TYPOGRAPHY.fontSize.base,
     color: COLORS.gray900,
     lineHeight: TYPOGRAPHY.fontSize.base * 1.3,
+    marginBottom: 2,
+  },
+  subcategoryText: {
+    fontFamily: TYPOGRAPHY.fontFamily.medium,
+    fontSize: 11,
+    color: COLORS.gray500,
     marginBottom: SPACING.xs,
   },
   description: {

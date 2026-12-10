@@ -7,7 +7,7 @@
 
 import { View, Text, StyleSheet, Pressable, Alert, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
@@ -102,14 +102,14 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          <View style={styles.infoRow}>
+          <View style={[styles.infoRow, styles.infoRowLast]}>
             <View style={styles.infoIconCircle}>
               <Ionicons name="calendar-outline" size={18} color={COLORS.primary} />
             </View>
             <View style={styles.infoTextCol}>
               <Text style={styles.infoLabel}>Registered On</Text>
               <Text style={styles.infoValue}>
-                {user?.createdAt ? formatDateTime(user.createdAt) : 'September 2026'}
+                {user?.createdAt ? formatDateTime(user.createdAt) : 'Verified Campus Account'}
               </Text>
             </View>
           </View>
@@ -156,7 +156,7 @@ export default function ProfileScreen() {
           accessibilityLabel="App version. Long press for developer settings."
         >
           <Ionicons name="shield-outline" size={13} color={COLORS.gray400} />
-          <Text style={styles.versionText}>NEHU Redressal Portal • v1.0.0 (Build 24)</Text>
+          <Text style={styles.versionText}>KaSunwai • NEHU Redressal Portal • v1.0.0</Text>
         </Pressable>
       </ScrollView>
     </ScreenWrapper>
@@ -221,9 +221,13 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: SPACING.xs + 2,
+    paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.gray100,
+  },
+  infoRowLast: {
+    borderBottomWidth: 0,
+    paddingBottom: 0,
   },
   infoIconCircle: {
     width: 36,

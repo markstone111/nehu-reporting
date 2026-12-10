@@ -7,7 +7,7 @@
  */
 
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Badge } from '@/components/common/Badge';
 import { timeAgo, formatDateTime } from '@/utils/date.utils';
 import { statusToLabel, capitalize } from '@/utils/text.utils';
