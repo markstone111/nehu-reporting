@@ -8,7 +8,7 @@
 import { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Header } from '@/components/layout/Header';
 import { Input } from '@/components/common/Input';
@@ -92,42 +92,43 @@ export default function MyIssuesScreen() {
       />
 
       <View style={styles.container}>
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <Input
-            placeholder="Search by title, department, or location..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            leftIcon={<Ionicons name="search-outline" size={18} color={COLORS.gray400} />}
-            rightIcon={
-              searchQuery.length > 0 ? (
-                <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
-                  <Ionicons name="close-circle" size={18} color={COLORS.gray400} />
-                </Pressable>
-              ) : null
-            }
-            containerStyle={styles.searchInput}
-          />
-        </View>
+        {/* Top White Search & Filter Strip */}
+        <View style={styles.filterHeader}>
+          <View style={styles.searchContainer}>
+            <Input
+              placeholder="Search by title, department, or location..."
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              leftIcon={<Ionicons name="search-outline" size={18} color={COLORS.gray400} />}
+              rightIcon={
+                searchQuery.length > 0 ? (
+                  <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
+                    <Ionicons name="close-circle" size={18} color={COLORS.gray400} />
+                  </Pressable>
+                ) : null
+              }
+              containerStyle={styles.searchInput}
+            />
+          </View>
 
-        {/* Filter Tabs */}
-        <View style={styles.tabsContainer}>
-          {FILTER_TABS.map((tab) => {
-            const isSelected = activeTab === tab.key;
-            return (
-              <Pressable
-                key={tab.key}
-                onPress={() => setActiveTab(tab.key)}
-                style={[styles.tabChip, isSelected && styles.tabChipActive]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-              >
-                <Text style={[styles.tabChipText, isSelected && styles.tabChipTextActive]}>
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          <View style={styles.tabsContainer}>
+            {FILTER_TABS.map((tab) => {
+              const isSelected = activeTab === tab.key;
+              return (
+                <Pressable
+                  key={tab.key}
+                  onPress={() => setActiveTab(tab.key)}
+                  style={[styles.tabChip, isSelected && styles.tabChipActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                >
+                  <Text style={[styles.tabChipText, isSelected && styles.tabChipTextActive]}>
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         {/* Issues Count Bar */}
@@ -179,15 +180,20 @@ export default function MyIssuesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  filterHeader: {
+    backgroundColor: COLORS.white,
     paddingTop: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.gray200,
   },
   newReportButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.primary,
-    paddingVertical: SPACING.xs,
-    paddingHorizontal: SPACING.sm + 2,
-    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.xs + 2,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.full,
   },
   newReportText: {
     fontFamily: TYPOGRAPHY.fontFamily.semiBold,
@@ -197,7 +203,6 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     paddingHorizontal: SPACING.base,
-    marginBottom: SPACING.xs,
   },
   searchInput: {
     marginBottom: 0,
@@ -205,20 +210,17 @@ const styles = StyleSheet.create({
   tabsContainer: {
     flexDirection: 'row',
     paddingHorizontal: SPACING.base,
-    paddingVertical: SPACING.sm,
-    gap: SPACING.sm,
+    paddingVertical: SPACING.sm + 2,
+    gap: SPACING.xs + 2,
   },
   tabChip: {
-    paddingVertical: SPACING.xs + 2,
+    paddingVertical: 6,
     paddingHorizontal: SPACING.md,
     borderRadius: RADIUS.full,
     backgroundColor: COLORS.gray100,
-    borderWidth: 1,
-    borderColor: COLORS.gray200,
   },
   tabChipActive: {
     backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
   },
   tabChipText: {
     fontFamily: TYPOGRAPHY.fontFamily.medium,
@@ -231,12 +233,12 @@ const styles = StyleSheet.create({
   },
   countRow: {
     paddingHorizontal: SPACING.base,
-    paddingVertical: SPACING.xs,
-    marginBottom: SPACING.xs,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.xs,
   },
   countText: {
     fontFamily: TYPOGRAPHY.fontFamily.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.gray500,
   },
   listContent: {

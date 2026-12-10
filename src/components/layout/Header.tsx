@@ -8,7 +8,7 @@
 import type { ReactNode } from 'react';
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS, TYPOGRAPHY, SPACING } from '@/constants/theme';
 
 export interface HeaderProps {
@@ -44,12 +44,12 @@ export function Header({
         {showBack && (
           <Pressable
             onPress={handleBack}
-            style={styles.backButton}
+            style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={24} color={COLORS.gray900} />
+            <Ionicons name="arrow-back" size={20} color={COLORS.gray800} />
           </Pressable>
         )}
         <View style={styles.titleContainer}>
@@ -71,11 +71,12 @@ export function Header({
 
 const styles = StyleSheet.create({
   container: {
-    height: 56,
+    minHeight: 58,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.base,
+    paddingVertical: SPACING.xs + 2,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.gray200,
@@ -86,8 +87,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    marginRight: SPACING.md,
-    padding: SPACING.xxs,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.gray100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SPACING.sm + 2,
+  },
+  backButtonPressed: {
+    backgroundColor: COLORS.gray200,
   },
   titleContainer: {
     flex: 1,

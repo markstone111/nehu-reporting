@@ -23,7 +23,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Header } from '@/components/layout/Header';
 import { ChatBubble, ChatInput, TypingIndicator, DraftReviewCard } from '@/components/chatbot';
@@ -36,10 +36,10 @@ import type { ChatMessage, SubmitIssueRequest } from '@/types/api.types';
 import { COLORS, TYPOGRAPHY, SPACING } from '@/constants/theme';
 
 const QUICK_PROMPTS = [
-  'No drinking water on 2nd floor of Boys Hostel 2',
-  'WiFi keeps disconnecting in Central Library',
-  'Streetlight broken on Science Complex road',
-  'Washroom taps leaking in Tech Block',
+  'Water issue in Kyllang Hostel',
+  'Wi-Fi down in Central Library',
+  'Lab equipment issue in IT Dept',
+  'Gym equipment broken in University Gymnasium',
 ] as const;
 
 export default function ChatbotReportScreen() {
@@ -256,7 +256,7 @@ export default function ChatbotReportScreen() {
     >
       <Header
         title="AI Grievance Assistant"
-        subtitle="Conversational Issue Redressal"
+        subtitle="Describe your issue in plain language"
         showBack
         rightElement={
           <Pressable
@@ -308,11 +308,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.primarySubtle,
+    backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.base,
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#BFDBFE',
+    borderBottomColor: COLORS.gray200,
   },
   identityStripText: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,

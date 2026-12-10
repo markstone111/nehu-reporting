@@ -12,12 +12,14 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { NotificationService } from '@/services/notification.service';
 import { ScreenWrapper } from '@/components/layout/ScreenWrapper';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
+import { EmptyState } from '@/components/issue/EmptyState';
+import { useSettingsStore } from '@/store/settings.store';
 import {
   useNotifications,
   useMarkNotificationAsRead,
@@ -55,6 +57,7 @@ type FilterTab = 'ALL' | 'GRIEVANCES' | 'ADMINISTRATIVE';
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const isDevMode = useSettingsStore((s) => s.isDevMode);
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
 
   const { data, refetch, isRefetching } = useNotifications({
@@ -122,24 +125,27 @@ export default function NotificationsScreen() {
         }
         rightElement={
           <View style={styles.headerActionsGroup}>
-            <Pressable
-              onPress={handleSimulateNotification}
-              hitSlop={8}
-              style={styles.headerActionBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Simulate incoming push alert"
-            >
-              <Ionicons name="notifications-circle-outline" size={24} color={COLORS.primary} />
-            </Pressable>
+            {isDevMode && (
+              <Pressable
+                onPress={handleSimulateNotification}
+                hitSlop={8}
+                style={styles.headerActionBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Simulate incoming push alert"
+              >
+                <Ionicons name="notifications-circle-outline" size={22} color={COLORS.primary} />
+              </Pressable>
+            )}
             {unreadCount > 0 && (
               <Pressable
                 onPress={handleMarkAllRead}
                 hitSlop={8}
-                style={styles.headerActionBtn}
+                style={styles.markReadPill}
                 accessibilityRole="button"
                 accessibilityLabel="Mark all read"
               >
-                <Ionicons name="checkmark-done-outline" size={22} color={COLORS.gray600} />
+                <Ionicons name="checkmark-done-outline" size={16} color={COLORS.primary} />
+                <Text style={styles.markReadText}>Mark read</Text>
               </Pressable>
             )}
           </View>
@@ -193,14 +199,11 @@ export default function NotificationsScreen() {
           />
         }
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Ionicons name="notifications-off-outline" size={48} color={COLORS.gray300} />
-            <Text style={styles.emptyTitle}>No Notifications</Text>
-            <Text style={styles.emptySubtitle}>
-              You are all caught up! New grievance status changes and campus notices will appear
-              here.
-            </Text>
-          </View>
+          <EmptyState
+            icon="notifications-off-outline"
+            title="No Notifications"
+            message="You are all caught up! New grievance status updates and campus notices will appear here."
+          />
         }
         renderItem={({ item }) => {
           const iconName = resolveSafeIcon(item.icon);
@@ -213,31 +216,30 @@ export default function NotificationsScreen() {
             (item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '');
 
           return (
-            <Pressable onPress={() => handleNotificationPress(item)}>
-              <Card
-                variant="elevated"
-                padding="md"
-                style={[styles.notifCard, !item.isRead && styles.notifCardUnread]}
-              >
-                <View style={styles.cardHeaderRow}>
-                  <View style={styles.iconCircle}>
-                    <Ionicons name={iconName} size={18} color={COLORS.primary} />
-                  </View>
-                  <View style={styles.headerInfoCol}>
-                    <View style={styles.badgeRow}>
-                      <Badge label={statusLabel} variant={badgeVariant} size="sm" />
-                      <Text style={styles.timestampText}>{safeTimestamp}</Text>
-                    </View>
-                    <Text style={styles.notifTitle} numberOfLines={2}>
-                      {safeTitle}
-                    </Text>
-                  </View>
-                  {!item.isRead && <View style={styles.unreadDot} />}
+            <Card
+              variant="elevated"
+              padding="md"
+              onPress={() => handleNotificationPress(item)}
+              style={[styles.notifCard, !item.isRead && styles.notifCardUnread]}
+            >
+              <View style={styles.cardHeaderRow}>
+                <View style={styles.iconCircle}>
+                  <Ionicons name={iconName} size={18} color={COLORS.primary} />
                 </View>
+                <View style={styles.headerInfoCol}>
+                  <View style={styles.badgeRow}>
+                    <Badge label={statusLabel} variant={badgeVariant} size="sm" />
+                    <Text style={styles.timestampText}>{safeTimestamp}</Text>
+                  </View>
+                  <Text style={styles.notifTitle} numberOfLines={2}>
+                    {safeTitle}
+                  </Text>
+                </View>
+                {!item.isRead && <View style={styles.unreadDot} />}
+              </View>
 
-                {safeMessage ? <Text style={styles.notifMessage}>{safeMessage}</Text> : null}
-              </Card>
-            </Pressable>
+              {safeMessage ? <Text style={styles.notifMessage}>{safeMessage}</Text> : null}
+            </Card>
           );
         }}
       />
@@ -253,6 +255,20 @@ const styles = StyleSheet.create({
   },
   headerActionBtn: {
     padding: SPACING.xxs,
+  },
+  markReadPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: COLORS.primarySubtle,
+    paddingHorizontal: SPACING.sm + 2,
+    paddingVertical: 5,
+    borderRadius: RADIUS.full,
+  },
+  markReadText: {
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
+    fontSize: 11,
+    color: COLORS.primary,
   },
   tabsStrip: {
     flexDirection: 'row',
@@ -343,26 +359,5 @@ const styles = StyleSheet.create({
     color: COLORS.gray600,
     lineHeight: 17,
     marginTop: 2,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SPACING.xxl,
-    paddingHorizontal: SPACING.lg,
-  },
-  emptyTitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.bold,
-    fontSize: TYPOGRAPHY.fontSize.md,
-    color: COLORS.gray800,
-    marginTop: SPACING.md,
-  },
-  emptySubtitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: TYPOGRAPHY.fontSize.sm,
-    color: COLORS.gray500,
-    textAlign: 'center',
-    marginTop: SPACING.xs,
-    lineHeight: 20,
   },
 });

@@ -7,12 +7,26 @@
 
 import { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ChatMessage } from '@/types/api.types';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 
 export interface ChatBubbleProps {
   readonly message: ChatMessage;
+}
+
+function renderBoldSegments(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <Text key={idx} style={styles.boldSegment}>
+          {part.slice(2, -2)}
+        </Text>
+      );
+    }
+    return part;
+  });
 }
 
 export const ChatBubble = memo(function ChatBubble({ message }: ChatBubbleProps) {
@@ -41,14 +55,14 @@ export const ChatBubble = memo(function ChatBubble({ message }: ChatBubbleProps)
       {/* Assistant Avatar */}
       {!isUser && (
         <View style={styles.assistantAvatarCircle}>
-          <Ionicons name="sparkles" size={13} color={COLORS.accent} />
+          <Ionicons name="sparkles" size={13} color={COLORS.primary} />
         </View>
       )}
 
       {/* Bubble Container */}
       <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
         <Text style={[styles.messageText, isUser ? styles.userText : styles.assistantText]}>
-          {message.content}
+          {renderBoldSegments(message.content)}
         </Text>
 
         <Text style={[styles.timeText, isUser ? styles.userTimeText : styles.assistantTimeText]}>
@@ -63,7 +77,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    marginBottom: SPACING.md,
+    marginBottom: SPACING.sm + 2,
     paddingHorizontal: SPACING.xs,
   },
   userRow: {
@@ -76,9 +90,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: COLORS.accentLight,
+    backgroundColor: COLORS.primarySubtle,
     borderWidth: 1,
-    borderColor: '#FED7AA',
+    borderColor: '#BFDBFE',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: SPACING.xs + 2,
@@ -86,22 +100,22 @@ const styles = StyleSheet.create({
   },
   bubble: {
     maxWidth: '82%',
-    paddingHorizontal: SPACING.md,
+    paddingHorizontal: SPACING.md + 2,
     paddingVertical: SPACING.sm + 2,
-    borderRadius: RADIUS.lg,
+    borderRadius: 18,
   },
   userBubble: {
     backgroundColor: COLORS.primary,
-    borderBottomRightRadius: 4,
+    borderBottomRightRadius: 6,
     shadowColor: COLORS.primary,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.14,
     shadowRadius: 3,
     elevation: 2,
   },
   assistantBubble: {
     backgroundColor: COLORS.white,
-    borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: 6,
     borderWidth: 1,
     borderColor: COLORS.gray200,
     shadowColor: '#000',
@@ -120,6 +134,9 @@ const styles = StyleSheet.create({
   },
   assistantText: {
     color: COLORS.gray900,
+  },
+  boldSegment: {
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
   },
   timeText: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,

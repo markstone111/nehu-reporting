@@ -26,18 +26,18 @@ export const COLORS = {
   accent: '#F5A623', // Warm Amber — badges, highlights
   accentLight: '#FEF3DC', // Light amber — chip backgrounds
 
-  // Neutrals (8-step scale)
+  // Neutrals (cool slate scale for crisp card separation)
   white: '#FFFFFF',
-  gray50: '#F9FAFB', // Page background
-  gray100: '#F3F4F6', // Card background, input fill
-  gray200: '#E5E7EB', // Borders, dividers
-  gray300: '#D1D5DB', // Disabled borders
-  gray400: '#9CA3AF', // Placeholder text
-  gray500: '#6B7280', // Secondary text
-  gray600: '#4B5563', // Body text
-  gray700: '#374151', // Subheadings
-  gray800: '#1F2937', // Headings
-  gray900: '#111827', // Primary text (near-black)
+  gray50: '#F8FAFC', // Page background
+  gray100: '#F1F5F9', // Soft surface / chip background
+  gray200: '#E2E8F0', // Hairline borders, dividers
+  gray300: '#CBD5E1', // Disabled / dashed borders
+  gray400: '#94A3B8', // Placeholder / muted text
+  gray500: '#64748B', // Secondary text
+  gray600: '#475569', // Body text
+  gray700: '#334155', // Subheadings
+  gray800: '#1E293B', // Headings
+  gray900: '#0F172A', // Primary text (deep slate)
 
   // Semantic
   success: '#16A34A', // Green — resolved, confirmed

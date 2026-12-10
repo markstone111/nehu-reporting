@@ -7,7 +7,7 @@
 
 import { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS } from '@/constants/theme';
 
 export function TypingIndicator() {
@@ -53,7 +53,7 @@ export function TypingIndicator() {
   return (
     <View style={styles.container}>
       <View style={styles.assistantAvatarCircle}>
-        <Ionicons name="sparkles" size={13} color={COLORS.accent} />
+        <Ionicons name="sparkles" size={13} color={COLORS.primary} />
       </View>
 
       <View style={styles.bubble}>
@@ -77,9 +77,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: COLORS.accentLight,
+    backgroundColor: COLORS.primarySubtle,
     borderWidth: 1,
-    borderColor: '#FED7AA',
+    borderColor: '#BFDBFE',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: SPACING.xs + 2,

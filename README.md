@@ -1,104 +1,123 @@
-# NEHU Issue Report & Feedback System 📱🏛️
+# KaSunwai — Student Mobile App (`nehu-issue-report-feedback`)
 
 > **North-Eastern Hill University (NEHU), Shillong**  
-> AI-Assisted Campus Issue Reporting, Intelligent Triage & Grievance Redressal System.
+> AI-Assisted Campus Grievance Reporting, OCR Student Verification & Resolution Tracking App.
 
-[![Expo SDK](https://img.shields.io/badge/Expo-SDK%2057%2F58-000020?style=flat&logo=expo)](https://expo.dev/)
-[![React Native](https://img.shields.io/badge/React%20Native-0.86-61DAFB?style=flat&logo=react)](https://reactnative.dev/)
+[![Expo SDK](https://img.shields.io/badge/Expo-SDK%2058-000020?style=flat&logo=expo)](https://expo.dev/)
+[![React Native](https://img.shields.io/badge/React%20Native-0.88.1-61DAFB?style=flat&logo=react)](https://reactnative.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-- **Verified University Identity:** Secure student/faculty registration with mandatory one-time ID Card image capture, on-device compression, and verification.
+- **OCR-Verified Student Onboarding (`app/(auth)/register.tsx`):** Captures NEHU student ID cards with a `16:10` crop via `expo-image-picker`, compresses on-device (`1200px` max width, JPEG `0.70`), and streams via native `XMLHttpRequest` (`45s` timeout) to the Cloud Run `PP-OCRv6` service (`POST /api/ocr`), auto-filling `name`, `id_number`, `department`, `programme`, `year_of_admission`, and `valid_upto` before registering with `POST /api/v1/users` (minimum password length: `8` characters on mobile registration/login validation).
+- **Canonical Categories & Strict NEHU Shillong Locations:**
+  - Supports **5 categories** (`Hostel and Residential`, `Academic and Department`, `Campus and Facilities (Central Level)`, `Library and Research Facilities`, `Sports and Gymnasium`) and **18 mandatory subcategories** (`src/constants/categories.ts`).
+  - Enforces **91 canonical NEHU Shillong campus locations** (`src/services/location.service.ts`) — 25 hostels, 40 school-split academic departments/centres, 15 campus facilities, 6 library/research centers, and 5 sports venues (Tura excluded).
 - **Dual-Channel Grievance Submission:**
-  - **Standard Form:** GPS auto-detect, 1-tap campus landmark chips (Central Library, Science Complex, Kyllang Hostel, etc.), dynamic subcategory picker, and 5–300 word counter badge.
-  - **AI Chatbot Reporter:** Multi-turn conversational triage powered by LLMs (Gemini / Groq / OpenAI) with natural language comprehension and 1-tap structured draft card generation.
-- **Interactive Resolution Timeline:** Real-time step-by-step grievance tracking (`SUBMITTED` → `UNDER_REVIEW` → `ASSIGNED` → `IN_PROGRESS` → `RESOLVED` → `CLOSED` / `ESCALATED`) with actor attribution (Student, Admin Office, Maintenance Technicians).
-- **Silent Duplicate Linking:** Detects existing issues in the same department/hostel and links reports to prevent duplicate administrative tickets while keeping all reporters notified.
-- **Remote Push & In-App Notification Center:**
-  - Firebase Cloud Messaging (FCM HTTP v1) integration.
-  - Canva-inspired animated in-app floating toast banners for foreground alerts.
-  - Deep linking: tapping a notification navigates straight into that grievance's detail view.
-  - Filterable notification history (`All`, `Grievances`, `Advisory`) with unread badge counters.
-- **Resilient Offline / Demo Mode:** Fully equipped with local mock fallbacks and a 1-tap "Verified Student Fast Sign-In" for rapid testing without requiring backend uptime.
+  - **Structured Form (`app/(app)/report/form.tsx`):** Single-selection category collapse revealing mandatory subcategories, filtered autocomplete suggestions strictly accepting listed NEHU Shillong locations, `5–100` character title validation, and `5–300` word description limits (`max 2000 chars`).
+  - **Two-Tier AI Assistant (`src/hooks/useChatbot.ts`):**
+    1. **Tier 1 — Google Gemini (`src/services/gemini.service.ts`):** Uses `gemini-2.0-flash-lite` (fallback `gemini-2.0-flash`, `4.5s` timeout) to extract category/subcategory UUIDs and official NEHU locations from English, campus shorthand, or Hinglish text.
+    2. **Tier 2 — Instant Local Heuristic State Machine:** Immediately handles offline/fallback triage with strict canonical location guardrails (`findCanonicalLocation`, `searchMatchingLocations`) and renders `DraftReviewCard` for 1-tap submission.
+- **7-State Resolution Timeline & Deep-Linked Push Alerts:** Normalizes backend states into `SUBMITTED`, `UNDER_REVIEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, and `ESCALATED` (`app/(app)/issues/[id].tsx`). Registers FCM tokens via `POST /notifications/token`, configures Android channels (`nehu_grievance_updates`, `nehu_campus_advisories`), shows foreground `NotificationToast` banners, and routes notifications via the `nehu://` deep-link scheme.
+- **Runtime Gateway Configuration & Compressed APK Builds:** Long-pressing the version label on the Profile screen opens `app/dev/settings.tsx` to configure `baseApiUrl` when `EXPO_PUBLIC_API_URL` is unset (defaults to `http://10.0.2.2:8080/api/v1` for the Android emulator). Android production builds use `expo-build-properties` (`arm64-v8a`, minification, `enableShrinkResourcesInReleaseBuilds`, and bundle compression).
 
 ---
 
-## 🛠️ Technology Stack
+## Tech Stack
 
-- **Framework:** React Native with Expo (Expo Router v3 file-based routing)
-- **Language:** TypeScript (Strict mode enabled)
-- **State Management:** Zustand (Auth, Gateway Settings, UI state)
-- **Server State & Caching:** TanStack React Query v5
-- **Network & HTTP:** Axios with automatic JWT token refresh interceptors
-- **Secure Storage:** `expo-secure-store` (Encrypted JWT tokens & FCM device tokens)
-- **UI & Animations:** React Native Reanimated, Gesture Handler, Expo Vector Icons (Ionicons)
-- **Location & Media:** `expo-location`, `expo-image-picker`, `expo-image-manipulator`
-- **Notifications:** `expo-notifications`, `expo-device`
-
----
-
-## 📖 Complete Documentation & API Contracts
-
-All architectural specifications, database schemas, and API contracts live in the [`docs/`](./docs/README.md) directory:
-
-- **[Master API Contract](./docs/API_CONTRACT.md):** Complete bidirectional specification of all payloads sent by the app and all responses expected from the server.
-- **[Push Notifications & FCM Backend Guide](./docs/NOTIFICATIONS_AND_FCM_BACKEND_GUIDE.md):** Backend specification for FCM HTTP v1 dispatch, triggers, and PostgreSQL database schemas.
-- **[Mobile Notification System & Deep Linking](./docs/NOTIFICATION_SYSTEM_AND_DEEP_LINKING.md):** Architecture of in-app banners, system tray handling, and deep link routing.
-- **[Grievance Timeline Backend Guide](./docs/TIMELINE_BACKEND_GUIDE.md):** PostgreSQL schema for `issues` and `issue_timeline_events`.
-- **[Chatbot Architecture & AI Guide](./docs/CHATBOT_ARCHITECTURE_AND_AI_GUIDE.md):** LLM triage state machine and prompt schemas.
-- **[Presentation Scenarios & UI Specs](./docs/PRESENTATION_SCENARIOS_AND_UI_SPEC.md):** Exact dialogue turns and presentation demo scenarios.
+| Layer | Technology | Version |
+| :--- | :--- | :--- |
+| **Runtime & UI** | React Native, React | `0.88.1`, `19.3.0` |
+| **Platform & Routing** | Expo SDK, Expo Router | `~58.0.26`, `~58.0.32` |
+| **Language** | TypeScript (strict) | `~6.0.3` |
+| **Client & Server State** | Zustand, TanStack React Query | `^5.0.15`, `^5.103.1` |
+| **Networking & Storage** | Axios, `expo-secure-store`, AsyncStorage | `^1.20.0`, `~58.0.3`, `2.2.0` |
+| **Media & Notifications** | `expo-image-picker`, `expo-image-manipulator`, `expo-notifications` | `~58.0.10`, `~58.0.16`, `~58.1.9` |
+| **Animations & Build** | `react-native-reanimated`, `expo-build-properties` | `4.7.1`, `~58.0.12` |
 
 ---
 
-## 🚀 Getting Started
+## Project Structure
+
+```text
+nehu-issue-report-feedback/
+├── app/
+│   ├── (auth)/              # login.tsx, register.tsx (ID OCR onboarding)
+│   ├── (app)/
+│   │   ├── (tabs)/          # Home, My Issues, Report hub, Notifications, Profile
+│   │   ├── issues/[id].tsx  # 7-state timeline detail screen
+│   │   └── report/          # form.tsx (structured form) & chatbot.tsx (AI assistant)
+│   └── dev/settings.tsx     # Runtime API gateway switcher
+├── src/
+│   ├── api/                 # auth.api.ts, chatbot.api.ts (unused legacy), issues.api.ts, notifications.api.ts, client.ts
+│   ├── components/          # chatbot/, common/, issue/, layout/, notification/
+│   ├── constants/           # categories.ts (5 cats / 18 subcats), limits.ts, theme.ts
+│   ├── hooks/               # useAuth, useIssues, useChatbot, useNotifications
+│   ├── services/            # gemini.service.ts, image.service.ts, location.service.ts, notification.service.ts, storage.service.ts
+│   ├── store/               # auth.store.ts, settings.store.ts
+│   ├── types/api.types.ts   # API & domain types
+│   └── utils/               # date, error, logger, text & validation helpers
+├── docs/                    # API contracts, notification & architecture specs
+├── app.json                 # Expo config ("name": "KaSunwai", package: ac.nehu.issuereport)
+├── eas.json                 # EAS Build APK profiles (development, preview, production)
+└── package.json             # Dependencies & npm scripts
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
+- **Node.js** 20+ and **npm**
+- **Android Studio / Physical Android Device** (or **Expo Go** / EAS development build)
 
-- Node.js v20+ or v22+
-- npm or pnpm
-- Android or iOS device with **Expo Go** (or a development build)
-
-### Installation
+### 1. Environment Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/markstone111/nehu-reporting.git
-cd nehu-issue-report-feedback
+cp .env.example .env
+```
 
-# Install dependencies
+Set your endpoints and Gemini API key in `.env`:
+
+```env
+EXPO_PUBLIC_API_URL=http://localhost:8080/api/v1
+EXPO_PUBLIC_OCR_URL=https://kasunwai-ocr-294086420184.asia-southeast1.run.app/api/ocr
+EXPO_PUBLIC_GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+### 2. Install & Run
+
+```bash
 npm install
-
-# Start the Expo Metro Bundler
 npx expo start -c
 ```
 
-### Running on Your Phone
-
-1. Open **Expo Go** on your Android device (or native Camera on iOS).
-2. Scan the QR code displayed in your terminal.
-3. Tap **"Verified Student Fast Sign-In"** on the login screen to enter the app immediately!
+Scan the QR code in Expo Go or launch on an Android emulator (`npm run android`).
 
 ---
 
-## 🧪 Verification & Linting
+## Verification & Android APK Build
 
 ```bash
-# TypeScript strict type check
+# TypeScript type check
 npm run type-check
 
-# ESLint code quality check
+# ESLint check
 npm run lint
 
-# Code formatting check
+# Prettier formatting check
 npm run format:check
+
+# Build compressed release APK (arm64-v8a) via EAS
+npx eas-cli build -p android --profile production
 ```
 
 ---
 
-## 📄 License
+## Documentation & License
 
-This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.
+- Detailed contracts and backend integration guides live in [`docs/README.md`](./docs/README.md).
+- Licensed under the MIT License — see [LICENSE](./LICENSE).

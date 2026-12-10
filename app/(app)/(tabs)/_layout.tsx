@@ -11,13 +11,16 @@
 
 import { Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useUnreadNotificationCount } from '@/hooks/useNotifications';
 import { COLORS, TYPOGRAPHY, SPACING } from '@/constants/theme';
 
 export default function AppTabsLayout() {
+  const insets = useSafeAreaInsets();
   const { data: unreadData } = useUnreadNotificationCount();
   const unreadCount = unreadData?.unreadCount ?? 0;
+  const bottomPad = Math.max(insets.bottom, SPACING.sm);
 
   return (
     <Tabs
@@ -25,7 +28,13 @@ export default function AppTabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.gray400,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            height: 54 + bottomPad,
+            paddingBottom: bottomPad,
+          },
+        ],
         tabBarLabelStyle: styles.tabBarLabel,
         tabBarHideOnKeyboard: true,
       }}
@@ -129,13 +138,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   reportIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.xs,
+    marginTop: 4,
     elevation: 3,
     shadowColor: COLORS.primary,
     shadowOffset: { width: 0, height: 2 },

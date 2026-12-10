@@ -7,7 +7,7 @@
  */
 
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
@@ -47,38 +47,33 @@ export function DraftReviewCard({
       {/* Header Banner */}
       <View style={styles.headerRow}>
         <View style={styles.sparkleCircle}>
-          <Ionicons name="sparkles" size={16} color={COLORS.accent} />
+          <Ionicons name="sparkles" size={16} color={COLORS.primary} />
         </View>
         <View style={styles.headerTextWrapper}>
-          <Text style={styles.headerTitle}>Generated Problem Summary</Text>
+          <Text style={styles.headerTitle}>Grievance Draft</Text>
           <Text style={styles.headerSubtitle}>
-            Please review the categorized details before filing
+            Review extracted details before submitting
           </Text>
         </View>
-        <Badge label="Ready" variant="secondary" size="sm" />
+        <Badge label="Ready" variant="success" size="sm" />
       </View>
 
       <View style={styles.divider} />
 
       {/* Structured Summary Grid */}
       <View style={styles.summaryGrid}>
-        {/* Issue Type */}
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Category :</Text>
-          <Badge label={issueTypeLabel} variant="primary" size="sm" />
+        {/* Category & Subcategory Pills */}
+        <View style={styles.pillsRow}>
+          <Badge label={issueTypeLabel} variant="primary" size="sm" style={styles.pillShrink} />
+          {subcategoryLabel && (
+            <Badge label={subcategoryLabel} variant="neutral" size="sm" style={styles.pillShrink} />
+          )}
         </View>
-
-        {subcategoryLabel && (
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Subcategory :</Text>
-            <Badge label={subcategoryLabel} variant="neutral" size="sm" />
-          </View>
-        )}
 
         {/* Department (if applicable) */}
         {draft.department && (
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Department :</Text>
+            <Text style={styles.summaryLabel}>Department</Text>
             <Text style={styles.summaryValueHighlight}>{draft.department}</Text>
           </View>
         )}
@@ -86,14 +81,19 @@ export function DraftReviewCard({
         {/* Hostel (if applicable) */}
         {draft.hostel && (
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Hostel :</Text>
+            <Text style={styles.summaryLabel}>Hostel</Text>
             <Text style={styles.summaryValueHighlight}>{draft.hostel}</Text>
           </View>
         )}
 
-        {/* Problem Description */}
+        {/* Draft Title & Problem Description */}
         <View style={styles.descriptionBox}>
-          <Text style={styles.descriptionLabel}>Problem Description :</Text>
+          {draft.title ? (
+            <Text style={styles.draftTitleText} numberOfLines={2}>
+              {draft.title}
+            </Text>
+          ) : null}
+          <Text style={styles.descriptionLabel}>Problem Description</Text>
           <Text style={styles.descriptionText}>{draft.description}</Text>
         </View>
 
@@ -101,7 +101,7 @@ export function DraftReviewCard({
         <View style={styles.locationContainer}>
           <Ionicons name="location" size={16} color={COLORS.primary} style={styles.locIcon} />
           <View style={styles.locationTextWrapper}>
-            <Text style={styles.locationLabelText}>Location :</Text>
+            <Text style={styles.locationLabelText}>Official Location</Text>
             <Text style={styles.locationValueText}>{draft.location.label}</Text>
           </View>
         </View>
@@ -149,9 +149,9 @@ export function DraftReviewCard({
 const styles = StyleSheet.create({
   card: {
     marginVertical: SPACING.md,
-    borderWidth: 1.5,
-    borderColor: '#FED7AA',
-    backgroundColor: '#FFFCF7',
+    borderWidth: 1,
+    borderColor: COLORS.gray200,
+    backgroundColor: COLORS.white,
     borderRadius: RADIUS.lg,
   },
   headerRow: {
@@ -159,10 +159,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sparkleCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.accentLight,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.primarySubtle,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: SPACING.sm,
@@ -178,17 +178,26 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 10,
+    fontSize: 11,
     color: COLORS.gray500,
   },
   divider: {
     height: 1,
-    backgroundColor: '#FED7AA',
+    backgroundColor: COLORS.gray100,
     marginVertical: SPACING.sm + 2,
   },
   summaryGrid: {
-    gap: SPACING.xs,
+    gap: SPACING.xs + 2,
     marginBottom: SPACING.xs,
+  },
+  pillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.xs,
+    marginBottom: SPACING.xxs,
+  },
+  pillShrink: {
+    maxWidth: '100%',
   },
   summaryRow: {
     flexDirection: 'row',
@@ -211,19 +220,24 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   descriptionBox: {
-    backgroundColor: COLORS.white,
-    padding: SPACING.sm,
+    backgroundColor: COLORS.gray50,
+    padding: SPACING.sm + 2,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.gray200,
     marginBottom: SPACING.sm,
   },
+  draftTitleText: {
+    fontFamily: TYPOGRAPHY.fontFamily.bold,
+    fontSize: TYPOGRAPHY.fontSize.sm,
+    color: COLORS.gray900,
+    marginBottom: SPACING.xs,
+  },
   descriptionLabel: {
-    fontFamily: TYPOGRAPHY.fontFamily.medium,
-    fontSize: 10,
-    color: COLORS.gray400,
+    fontFamily: TYPOGRAPHY.fontFamily.semiBold,
+    fontSize: 11,
+    color: COLORS.gray500,
     marginBottom: 2,
-    textTransform: 'uppercase',
   },
   descriptionText: {
     fontFamily: TYPOGRAPHY.fontFamily.regular,
@@ -235,7 +249,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.primarySubtle,
-    padding: SPACING.sm,
+    padding: SPACING.sm + 2,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: '#BFDBFE',
@@ -246,8 +260,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   locationLabelText: {
-    fontFamily: TYPOGRAPHY.fontFamily.regular,
-    fontSize: 10,
+    fontFamily: TYPOGRAPHY.fontFamily.medium,
+    fontSize: 11,
     color: COLORS.primary,
   },
   locationValueText: {
